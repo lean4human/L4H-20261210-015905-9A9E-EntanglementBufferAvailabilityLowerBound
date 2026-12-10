@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-015905-9A9E-EntanglementBufferAvailabilityLowerBound",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $g$ be the probability of generating at least one link in a multiplexed attempt, and form the binomially weighted coefficients as follows.\n\n$$\ng=1-(1-p_g)^n,\\qquad\nw_k=\\binom{n}{k}p_g^k(1-p_g)^{n-k},\\qquad\n\\bar u=\\sum_{k=1}^n w_k u_k\n\\quad (u\\in\\{a,b,c,d\\}).\n$$\n\nDefine the normalized coefficients using the denominators from Theorem 1.\n\n$$\n\\begin{aligned}\nt&=q(1-p_c), & P&=p_c+qg(1-p_c),\\\\\nX&=e^\\Gamma-(1-q+q(1-p_g)^n)(1-p_c),\\\\\n\\tilde a&=t\\bar a/X, & \\tilde b&=t\\bar b/P,\\\\\n\\tilde c&=t\\bar c/X, & \\tilde d&=t\\bar d/P.\n\\end{aligned}\n$$\n\nUse the following closed formula for availability, with the hardware parameters and fresh-link fidelity fixed in the comparison.\n\n$$\nT_{\\mathrm{gen}}=\\frac1g,\\qquad\nT_{\\mathrm{occ}}=\n\\frac{1-\\tilde a+\\tilde c(F_{\\mathrm{new}}-1/4)}\n     {\\bigl((1-\\tilde a)(1-\\tilde d)-\\tilde b\\tilde c\\bigr)P},\n\\qquad\nA((a,b,c,d),q)=\\frac{T_{\\mathrm{occ}}}{T_{\\mathrm{gen}}+T_{\\mathrm{occ}}}.\n$$\n\nDoes the policy that always attempts purification when possible and always fails attain the minimum availability over all admissible coefficient families and all $q\\in[0,1]$? Equivalently, prove or disprove the following universal inequality.\n\n$$\nA((0,0,0,0),1)\\le A((a,b,c,d),q).\n$$\n\nThe benchmark uses $q=1$ and four zero coefficient families. The admissibility inequalities force $a_k=b_k=0$ when $c_k=d_k=0$ for every $k$, so the benchmark itself belongs to the comparison class.",
+          "title": "Sharp lower bound for availability in entanglement buffering",
+          "value": "The comparison identifies the largest lower bound on availability across purification policies for each fixed set of buffer parameters."
+        },
+        "zh": {
+          "statement": "设 $g$ 为一次多路尝试中至少生成一条链路的概率，并按二项分布对各系数加权。\n\n$$\ng=1-(1-p_g)^n,\\qquad\nw_k=\\binom{n}{k}p_g^k(1-p_g)^{n-k},\\qquad\n\\bar u=\\sum_{k=1}^n w_k u_k\n\\quad (u\\in\\{a,b,c,d\\}).\n$$\n\n采用定理 1 的分母定义归一化系数。\n\n$$\n\\begin{aligned}\nt&=q(1-p_c), & P&=p_c+qg(1-p_c),\\\\\nX&=e^\\Gamma-(1-q+q(1-p_g)^n)(1-p_c),\\\\\n\\tilde a&=t\\bar a/X, & \\tilde b&=t\\bar b/P,\\\\\n\\tilde c&=t\\bar c/X, & \\tilde d&=t\\bar d/P.\n\\end{aligned}\n$$\n\n以如下闭式公式定义可用性。比较时固定硬件参数与新链路保真度。\n\n$$\nT_{\\mathrm{gen}}=\\frac1g,\\qquad\nT_{\\mathrm{occ}}=\n\\frac{1-\\tilde a+\\tilde c(F_{\\mathrm{new}}-1/4)}\n     {\\bigl((1-\\tilde a)(1-\\tilde d)-\\tilde b\\tilde c\\bigr)P},\n\\qquad\nA((a,b,c,d),q)=\\frac{T_{\\mathrm{occ}}}{T_{\\mathrm{gen}}+T_{\\mathrm{occ}}}.\n$$\n\n每次有机会就尝试纯化、且纯化总是失败的策略，是否在所有容许系数族与所有 $q\\in[0,1]$ 中达到最小可用性？等价地，证明或否证以下全称不等式。\n\n$$\nA((0,0,0,0),1)\\le A((a,b,c,d),q).\n$$\n\n基准策略取 $q=1$ 且四个系数族均为零。若每个 $k$ 都有 $c_k=d_k=0$，容许条件即要求 $a_k=b_k=0$，故基准策略本身属于比较范围。",
+          "title": "纠缠缓冲可用性的最优下界",
+          "value": "这一比较确定了固定缓冲参数下适用于所有纯化策略的最大可用性下界。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Álvaro G. Iñesta",
+          "Bethany Davies",
+          "Sounak Kar",
+          "Stephanie Wehner"
+        ],
+        "locator": "arXiv:2502.20240v1, § III.A, p. 7, left column, paragraph after Corollary 1 and the discussion of its upper bound, beginning “Unlike the upper bound, we note that the lower bound from (3.2) has not yet shown to be tight.”",
+        "path": "README.md",
+        "prior_credit": "Iñesta, Davies, Kar, and Wehner derive the closed availability formula in Theorem 1 and prove bounds in Corollary 1. They conjecture that the always-failing policy at q = 1 attains the minimum. The fixed TrureTuring declaration proves the comparison over all coefficient families satisfying the Appendix C inequalities.",
+        "revision": "db40e954edb73549cccc62517eb6d034b49d245e",
+        "sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676"
+      },
+      "state": "preparing",
+      "target_digest": "20224db2a4af723b5a5720373048148812620d2c1738d08da649ff1f09b50261"
+    }
+  }
 }
