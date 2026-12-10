@@ -24,6 +24,30 @@
           "value": "这一比较确定了固定缓冲参数下适用于所有纯化策略的最大可用性下界。"
         }
       },
+      "review": {
+        "boundary_cases": "The probability endpoints equal to one, Γ = 0, F_new = 1, q = 0 and q = 1 are included. The input fidelity endpoints one quarter and one are included. The lower endpoints for generation and consumption probabilities and F_new are strict as stated.",
+        "correspondence": {
+          "conclusion": "For each fixed set of hardware parameters and fresh-link fidelity, the value at the four zero families and q = 1 is at most every admissible availability. The zero families are themselves admissible, so the displayed lower bound is attained.",
+          "correspondence": "Lean maps index i of Fin n to the paper count i.val + 1 in each binomial dot product. The Lean names p, x, ta through td, tgen and tocc implement the denominators, normalized coefficients and expected durations in the frozen manuscript. The baseline is the left operand of ≤.",
+          "definitions": "Section II defines the discrete-time model. Theorem 1 on p. 5 gives the binomial aggregates, the normalized coefficients and equations (2.8)–(2.10). Appendix C on p. 32 gives the affine success probability and the bounds on the success-weighted fidelity excess.",
+          "hypotheses": "The target uses n ≥ 1, positive generation and consumption probabilities at most one, nonnegative decay, fresh-link fidelity strictly above one quarter and at most one, and every q in the closed unit interval. Each coefficient family has a real component for each positive fresh-link count and the inequalities hold for every input fidelity in the closed interval.",
+          "reviewer": "site-review-vrfxBcQSqh6i3m3hz6So9myFJ8Z2H0Fqgv_AbU3toGw",
+          "scope": "The proposition concerns the closed formula on the Appendix C coefficient class. The paper establishes its stochastic interpretation. The independent questions on circuit implementability, ordering and policy optimization have separate source locations.",
+          "source_statement": "arXiv:2502.20240v1, § III.A, p. 7, left column after Corollary 1. The authors conjecture that the always-failing policy at q = 1 gives a tight lower bound for any other purification policy."
+        },
+        "dependencies": "The Lean target imports Mathlib for real arithmetic, the exponential function, binomial coefficients and finite dot products. The source links the closed formula to availability through Theorem 1 and the admissibility bounds through Appendix C.",
+        "domains": "The hardware count is a natural number and all scalar parameters and coefficient values are real. Lean fixes the hardware and fresh-link fidelity before universally quantifying the four coefficient families and q.",
+        "evidence": {
+          "audit_sha256": "41c8242a08a2a15699af2497bbefbd9cb9606f74610742a60fd0e891ba5716b0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0689af37a74d772e19a69adfaf012d87bbbac8f3a8a87fa764fa9dcae16d8ac8"
+        },
+        "nonvacuity": "All zero coefficient functions satisfy the affine bounds for every input fidelity, and q = 1 satisfies the attempt interval. Hence the universal comparison includes its own benchmark for every permitted set of parameters.",
+        "preparer": "site-publication-db40e954edb73549cccc62517eb6d034b49d245e",
+        "reviewer": "site-review-vrfxBcQSqh6i3m3hz6So9myFJ8Z2H0Fqgv_AbU3toGw",
+        "source_sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676",
+        "target_digest": "20224db2a4af723b5a5720373048148812620d2c1738d08da649ff1f09b50261"
+      },
       "source": {
         "authors": [
           "Álvaro G. Iñesta",
@@ -37,7 +61,7 @@
         "revision": "db40e954edb73549cccc62517eb6d034b49d245e",
         "sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "20224db2a4af723b5a5720373048148812620d2c1738d08da649ff1f09b50261"
     }
   }
