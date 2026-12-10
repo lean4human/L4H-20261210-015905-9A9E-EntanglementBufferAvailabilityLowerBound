@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The target includes unit probabilities and zero decay. The input-fidelity lower endpoint is handled in admissibility, while the fresh fidelity has the strict lower bound from § II.B.",
+      "clause": "parameter-domains",
+      "conclusion": "Every permitted parameter setting contributes one full comparison over the coefficient families and the attempt probability.",
+      "definitions": "The symbols pg and pc are the per-memory link generation probability and the per-step request probability. The symbols gam and fnew represent the decay rate and the fresh-link fidelity.",
+      "dependencies": "These are the time-slot probabilities, memory count and decay parameters in § II and Table I. Strict positivity gives the nondegenerate generation and consumption domain of the comparison.",
+      "hypotheses": "The natural count is at least one, pg and pc belong to (0,1], gam is nonnegative, fnew belongs to (1/4,1], and q belongs to [0,1].",
+      "nonvacuity": "For every positive memory count and allowed real parameter choice, the all-zero family and q = 1 instantiate the remaining policy parameters.",
+      "quantifiers": "The quantified natural n and real pg, pc, gam and fnew precede the coefficient families and q, so the two policies are evaluated at the same parameter values.",
+      "scope_and_credit": "The paper authors define the 1GnB model. The frozen proposition uses the hardware-domain assumptions recorded for the § III.A comparison.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sum starts at one and includes n. At pg = 1 it puts all its mass at k = n, including the conventional zeroth power in that summand.",
+      "clause": "generation-weights",
+      "conclusion": "The positive-count weights sum to g, the probability of at least one link. Each aggregate uses the unconditioned weights, with no division by g.",
+      "definitions": "The binomial mass uses n choose k, pg raised to k and one minus pg raised to n minus k. Lean evaluates it at i.val + 1 and takes a dot product.",
+      "dependencies": "The frozen weight uses Nat.choose and real powers with natural exponents. The four dot products at Target.lean lines 18–21 consume this definition.",
+      "hypotheses": "The weights correspond to independent per-memory successes with probability pg, with n ≥ 1 and 0 < pg ≤ 1 in the target.",
+      "nonvacuity": "For n = 1 the weight of the only positive count is pg. The stated domain ensures that g is positive for the generation-time formula.",
+      "quantifiers": "For each fixed n and pg, each of a, b, c and d is summed over all n possible positive fresh-link counts.",
+      "scope_and_credit": "Theorem 1 and the § II generation model are due to Iñesta, Davies, Kar and Wehner. The notation g, w_k and barred aggregates names their quantities.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At q = 0 or pc = 1 all four numerators vanish. In the admitted domain the common denominators stay positive, including at those endpoints.",
+      "clause": "normalized-coefficients",
+      "conclusion": "The a and c aggregates divide by X, while b and d divide by P. The assignments agree with the four normalized quantities following equation (2.10).",
+      "definitions": "P is pc plus q times g times one minus pc. X subtracts the no-attempt or zero-generation factor times one minus pc from exp gam. The shared numerator factor is q times one minus pc.",
+      "dependencies": "The definitions use the four binomial dot products and Real.exp. The local names p and x realize P and X, respectively.",
+      "hypotheses": "The formulas use the same positive pg and pc, nonnegative gam and closed q interval as the target comparison.",
+      "nonvacuity": "P is at least pc. The weighted no-attempt factor lies in [0,1], so X is at least pc because exp gam is at least one.",
+      "quantifiers": "For each fixed hardware setting, each allowed q and each admissible family, the four normalized coefficients use the corresponding weighted sums.",
+      "scope_and_credit": "These formulas are from the paper authors’ Theorem 1. Naming the shared numerator factor t and the second denominator X is a presentation choice.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The determinant and both duration denominators are positive in the admitted domain, as checked in the pinned policy_bound argument. The target includes unit pg and pc.",
+      "clause": "availability-formula",
+      "conclusion": "The numerator of the occupied duration is one minus normalized a plus normalized c times the fresh-fidelity excess. Its determinant factor multiplies P in the denominator.",
+      "definitions": "The symbols T_gen and T_occ abbreviate the two expected durations in Theorem 1. Lean tgen, tocc and their ratio have precisely these formulas.",
+      "dependencies": "The two durations use the normalized coefficients and positive-count generation probability. Section II.C and Theorem 1 provide the probabilistic identification.",
+      "hypotheses": "The duration ratio is taken in the positive-probability model and with the all-fidelities Appendix C constraints on the chosen coefficients.",
+      "nonvacuity": "With zero coefficients the occupied duration is 1/P and the generation duration is 1/g, so the ratio is defined for the benchmark.",
+      "quantifiers": "The two expected durations and their ratio are evaluated for each policy at the same n, pg, pc, gam and fresh-link fidelity.",
+      "scope_and_credit": "Iñesta, Davies, Kar and Wehner give equations (2.8)–(2.10). Lean uses the closed expression as a real-valued definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both input endpoints are included. A zero success probability forces a zero weighted numerator and leaves the conditional output fidelity undefined on that branch.",
+      "clause": "admissibility",
+      "conclusion": "The conjunction in Lean enforces both lower and upper bounds on s_k and on h_k at each allowed count and fidelity.",
+      "definitions": "The affine success function is c_k times the fidelity excess plus d_k. The affine numerator is a_k times that same excess plus b_k.",
+      "dependencies": "The unnormalized constraints use the source jump function and probability in (2.3)–(2.4) and (C1)–(C9), so the Lean hypothesis requires no division by success.",
+      "hypotheses": "Appendix C bounds the probability by zero and one and the output fidelity on success by one quarter and one. Multiplying the latter bound by success gives the two inequalities for h_k.",
+      "nonvacuity": "Zero values for all four coefficient functions give s_k = h_k = 0 for all k and f, satisfying the conjunction.",
+      "quantifiers": "For every count in Fin n and every real input fidelity f in the closed interval [1/4,1], both affine constraints must hold.",
+      "scope_and_credit": "The coefficient inequalities are due to the paper authors. Membership in the algebraic class is assessed through these inequalities, with physical circuit implementability a separate question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The case of the benchmark itself gives equality. The target includes q = 0, q = 1 and the boundary pc = 1 without a strict inequality requirement.",
+      "clause": "minimum-availability",
+      "conclusion": "The Lean target puts the zero benchmark on the left of ≤ and the arbitrary policy on the right. This gives an attained lower bound for the class.",
+      "definitions": "Always failing means c_k and d_k vanish for each positive count. The admissibility bounds then force b_k = 0 at f = 1/4 and a_k = 0 at f = 1.",
+      "dependencies": "The comparison uses the closed availability definition, the admissibility predicate and the fixed result at TrureTuring revision 127a4c4469f9961df7d842b65d95551a569210a7 for the later proof.",
+      "hypotheses": "The baseline uses q = 1 and four zero functions. The other availability uses the same fixed parameters and an arbitrary member of the admissible class.",
+      "nonvacuity": "The always-failing choice satisfies the affine bounds pointwise. This witnesses membership and attainment, beyond the universal inequality alone.",
+      "quantifiers": "For every valid choice of hardware and fresh fidelity, all admissible real coefficient families and every q in [0,1] are compared with one fixed policy.",
+      "scope_and_credit": "The four paper authors pose the conjecture on p. 7 and leave its proof as future work. The fixed TrureTuring theorem proves the formalized comparison.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0689af37a74d772e19a69adfaf012d87bbbac8f3a8a87fa764fa9dcae16d8ac8",
+  "repository": "lean4human/L4H-20261210-015905-9A9E-EntanglementBufferAvailabilityLowerBound",
+  "reviewer_operation": "site-review-vrfxBcQSqh6i3m3hz6So9myFJ8Z2H0Fqgv_AbU3toGw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen English manuscript and both decoded portal versions cover the § II model, Theorem 1 equations (2.8)–(2.10), all four binomial aggregates, Appendix C success and weighted-fidelity bounds, and the full conjecture in § III.A on p. 7. The six anchored clauses account for the parameter domains, binomial weights, normalization, durations and availability, per-index admissibility and attained universal lower bound. The proof direction is the one stated by the four authors. The examined target expresses the closed-form comparison across the Appendix C admissible class, which includes the zero benchmark and covers the paper policies represented by those coefficients.",
+  "source_digest": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676",
+  "target_id": "proposition"
+}

@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider the discrete-time two-node buffer with one long-lived storage memory and $n\\ge 1$ short-lived generation memories per node. Take $p_g,p_c\\in(0,1]$, where $p_g$ is the link generation probability for each short-lived memory and $p_c$ is the probability of a consumption request in a time step. Let $\\Gamma\\ge 0$ be the depolarizing decay parameter, $F_{\\mathrm{new}}\\in(1/4,1]$ the fidelity of a fresh link, and $q\\in[0,1]$ the probability of attempting purification when a buffered link and at least one fresh link are available.",
+      "id": "parameter-domains",
+      "lean_fragment": "  ∀ (n : ℕ), 1 ≤ n → ∀ (pg pc gam fnew : ℝ),\n    0 < pg → pg ≤ 1 → 0 < pc → pc ≤ 1 → 0 ≤ gam → 1 / 4 < fnew → fnew ≤ 1 →\n    ∀ (a b c d : Fin n → ℝ), entanglementBufferAdmissible a b c d → ∀ q : ℝ, 0 ≤ q → q ≤ 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $g$ be the probability of generating at least one link in a multiplexed attempt, and form the binomially weighted coefficients as follows.\n\n$$\ng=1-(1-p_g)^n,\\qquad\nw_k=\\binom{n}{k}p_g^k(1-p_g)^{n-k},\\qquad\n\\bar u=\\sum_{k=1}^n w_k u_k\n\\quad (u\\in\\{a,b,c,d\\}).\n$$",
+      "id": "generation-weights",
+      "lean_fragment": "noncomputable def entanglementBufferWeight (pg : ℝ) (n k : ℕ) : ℝ :=\n  (n.choose k : ℝ) * pg ^ k * (1 - pg) ^ (n - k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the normalized coefficients using the denominators from Theorem 1.\n\n$$\n\\begin{aligned}\nt&=q(1-p_c), & P&=p_c+qg(1-p_c),\\\\\nX&=e^\\Gamma-(1-q+q(1-p_g)^n)(1-p_c),\\\\\n\\tilde a&=t\\bar a/X, & \\tilde b&=t\\bar b/P,\\\\\n\\tilde c&=t\\bar c/X, & \\tilde d&=t\\bar d/P.\n\\end{aligned}\n$$",
+      "id": "normalized-coefficients",
+      "lean_fragment": "  let p := pc + q * (1 - (1 - pg) ^ n) * (1 - pc)\n  let x := Real.exp gam - (1 - q + q * (1 - pg) ^ n) * (1 - pc)\n  let ta := q * (1 - pc) * (a ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / x\n  let tb := q * (1 - pc) * (b ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / p\n  let tc := q * (1 - pc) * (c ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / x\n  let td := q * (1 - pc) * (d ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / p",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the following closed formula for availability, with the hardware parameters and fresh-link fidelity fixed in the comparison.\n\n$$\nT_{\\mathrm{gen}}=\\frac1g,\\qquad\nT_{\\mathrm{occ}}=\n\\frac{1-\\tilde a+\\tilde c(F_{\\mathrm{new}}-1/4)}\n     {\\bigl((1-\\tilde a)(1-\\tilde d)-\\tilde b\\tilde c\\bigr)P},\n\\qquad\nA((a,b,c,d),q)=\\frac{T_{\\mathrm{occ}}}{T_{\\mathrm{gen}}+T_{\\mathrm{occ}}}.\n$$",
+      "id": "availability-formula",
+      "lean_fragment": "  let tgen := 1 / (1 - (1 - pg) ^ n)\n  let tocc := (1 - ta + tc * (fnew - 1 / 4)) /\n    (((1 - ta) * (1 - td) - tb * tc) * p)\n  tocc / (tgen + tocc)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each number $k\\in\\{1,\\ldots,n\\}$ of fresh links, take real coefficients $a_k,b_k,c_k,d_k$. Call these families admissible when, for every such $k$ and every input fidelity $f\\in[1/4,1]$, they satisfy\n$$\n\\begin{aligned}\ns_k(f)&=c_k(f-1/4)+d_k, & 0&\\le s_k(f)\\le 1,\\\\\nh_k(f)&=a_k(f-1/4)+b_k, & 0&\\le h_k(f)\\le \\tfrac34 s_k(f).\n\\end{aligned}\n$$\nHere $s_k(f)$ is the success probability, and $h_k(f)$ is the success probability times the output fidelity above $1/4$ on a branch with positive success probability.",
+      "id": "admissibility",
+      "lean_fragment": "def entanglementBufferAdmissible {n : ℕ} (a b c d : Fin n → ℝ) : Prop :=\n  ∀ k f, (1 / 4 : ℝ) ≤ f → f ≤ 1 →\n    (0 ≤ c k * (f - 1 / 4) + d k ∧ c k * (f - 1 / 4) + d k ≤ 1) ∧\n    (0 ≤ a k * (f - 1 / 4) + b k ∧\n      a k * (f - 1 / 4) + b k ≤ (3 / 4) * (c k * (f - 1 / 4) + d k))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the policy that always attempts purification when possible and always fails attain the minimum availability over all admissible coefficient families and all $q\\in[0,1]$? Equivalently, prove or disprove the following universal inequality.\n\n$$\nA((0,0,0,0),1)\\le A((a,b,c,d),q).\n$$\n\nThe benchmark uses $q=1$ and four zero coefficient families. The admissibility inequalities force $a_k=b_k=0$ when $c_k=d_k=0$ for every $k$, so the benchmark itself belongs to the comparison class.",
+      "id": "minimum-availability",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 1 ≤ n → ∀ (pg pc gam fnew : ℝ),\n    0 < pg → pg ≤ 1 → 0 < pc → pc ≤ 1 → 0 ≤ gam → 1 / 4 < fnew → fnew ≤ 1 →\n    ∀ (a b c d : Fin n → ℝ), entanglementBufferAdmissible a b c d → ∀ q : ℝ, 0 ≤ q → q ≤ 1 →\n    entanglementBufferAvailability n pg pc 1 gam fnew 0 0 0 0 ≤\n      entanglementBufferAvailability n pg pc q gam fnew a b c d",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-db40e954edb73549cccc62517eb6d034b49d245e",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean proposition isolates the universally quantified inequality for the closed availability formula and uses the admissibility conditions of Appendix C. It represents the proposed minimizer by the four zero families at attempt probability one.",
+      "credit": "Álvaro G. Iñesta, Bethany Davies, Sounak Kar, and Stephanie Wehner derive the availability formula and pose the sharp lower bound conjecture in arXiv:2502.20240v1. TrureTuring supplies the later proof of the formula comparison.",
+      "motivation": "Purification can improve entanglement fidelity but can also empty the storage memory. The exact minimum availability describes the largest guaranteed availability bound for a fixed hardware and application setting.",
+      "statement": "Let $g$ be the probability of generating at least one link in a multiplexed attempt, and form the binomially weighted coefficients as follows.\n\n$$\ng=1-(1-p_g)^n,\\qquad\nw_k=\\binom{n}{k}p_g^k(1-p_g)^{n-k},\\qquad\n\\bar u=\\sum_{k=1}^n w_k u_k\n\\quad (u\\in\\{a,b,c,d\\}).\n$$\n\nDefine the normalized coefficients using the denominators from Theorem 1.\n\n$$\n\\begin{aligned}\nt&=q(1-p_c), & P&=p_c+qg(1-p_c),\\\\\nX&=e^\\Gamma-(1-q+q(1-p_g)^n)(1-p_c),\\\\\n\\tilde a&=t\\bar a/X, & \\tilde b&=t\\bar b/P,\\\\\n\\tilde c&=t\\bar c/X, & \\tilde d&=t\\bar d/P.\n\\end{aligned}\n$$\n\nUse the following closed formula for availability, with the hardware parameters and fresh-link fidelity fixed in the comparison.\n\n$$\nT_{\\mathrm{gen}}=\\frac1g,\\qquad\nT_{\\mathrm{occ}}=\n\\frac{1-\\tilde a+\\tilde c(F_{\\mathrm{new}}-1/4)}\n     {\\bigl((1-\\tilde a)(1-\\tilde d)-\\tilde b\\tilde c\\bigr)P},\n\\qquad\nA((a,b,c,d),q)=\\frac{T_{\\mathrm{occ}}}{T_{\\mathrm{gen}}+T_{\\mathrm{occ}}}.\n$$\n\nDoes the policy that always attempts purification when possible and always fails attain the minimum availability over all admissible coefficient families and all $q\\in[0,1]$? Equivalently, prove or disprove the following universal inequality.\n\n$$\nA((0,0,0,0),1)\\le A((a,b,c,d),q).\n$$\n\nThe benchmark uses $q=1$ and four zero coefficient families. The admissibility inequalities force $a_k=b_k=0$ when $c_k=d_k=0$ for every $k$, so the benchmark itself belongs to the comparison class.",
+      "title": "Sharp lower bound for availability in entanglement buffering"
+    },
+    "zh": {
+      "contribution": "冻结的 Lean 命题按附录 C 定义容许系数，并把论文所问的最优下界写成全称不等式。基准取四个零系数族，且在有纯化机会时总是尝试。",
+      "credit": "Álvaro G. Iñesta、Bethany Davies、Sounak Kar 与 Stephanie Wehner 在 arXiv:2502.20240v1 推导了可用性公式并提出最优下界猜想。TrureTuring 后续证明了这一闭式公式的比较命题。",
+      "motivation": "纯化可能提高链路保真度，也可能使存储器失去链路。求出固定硬件与应用参数下的最小可用性，就能确定对全部容许策略都成立的最大下界。",
+      "statement": "设 $g$ 为一次多路尝试中至少生成一条链路的概率，并按二项分布对各系数加权。\n\n$$\ng=1-(1-p_g)^n,\\qquad\nw_k=\\binom{n}{k}p_g^k(1-p_g)^{n-k},\\qquad\n\\bar u=\\sum_{k=1}^n w_k u_k\n\\quad (u\\in\\{a,b,c,d\\}).\n$$\n\n采用定理 1 的分母定义归一化系数。\n\n$$\n\\begin{aligned}\nt&=q(1-p_c), & P&=p_c+qg(1-p_c),\\\\\nX&=e^\\Gamma-(1-q+q(1-p_g)^n)(1-p_c),\\\\\n\\tilde a&=t\\bar a/X, & \\tilde b&=t\\bar b/P,\\\\\n\\tilde c&=t\\bar c/X, & \\tilde d&=t\\bar d/P.\n\\end{aligned}\n$$\n\n以如下闭式公式定义可用性。比较时固定硬件参数与新链路保真度。\n\n$$\nT_{\\mathrm{gen}}=\\frac1g,\\qquad\nT_{\\mathrm{occ}}=\n\\frac{1-\\tilde a+\\tilde c(F_{\\mathrm{new}}-1/4)}\n     {\\bigl((1-\\tilde a)(1-\\tilde d)-\\tilde b\\tilde c\\bigr)P},\n\\qquad\nA((a,b,c,d),q)=\\frac{T_{\\mathrm{occ}}}{T_{\\mathrm{gen}}+T_{\\mathrm{occ}}}.\n$$\n\n每次有机会就尝试纯化、且纯化总是失败的策略，是否在所有容许系数族与所有 $q\\in[0,1]$ 中达到最小可用性？等价地，证明或否证以下全称不等式。\n\n$$\nA((0,0,0,0),1)\\le A((a,b,c,d),q).\n$$\n\n基准策略取 $q=1$ 且四个系数族均为零。若每个 $k$ 都有 $c_k=d_k=0$，容许条件即要求 $a_k=b_k=0$，故基准策略本身属于比较范围。",
+      "title": "纠缠缓冲可用性的最优下界"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-015905-9A9E-EntanglementBufferAvailabilityLowerBound",
+  "review_scope": {
+    "boundary_cases": "The probability endpoints equal to one, Γ = 0, F_new = 1, q = 0 and q = 1 are included. The input fidelity endpoints one quarter and one are included. The lower endpoints for generation and consumption probabilities and F_new are strict as stated.",
+    "correspondence": {
+      "conclusion": "For each fixed set of hardware parameters and fresh-link fidelity, the value at the four zero families and q = 1 is at most every admissible availability. The zero families are themselves admissible, so the displayed lower bound is attained.",
+      "correspondence": "Lean maps index i of Fin n to the paper count i.val + 1 in each binomial dot product. The Lean names p, x, ta through td, tgen and tocc implement the denominators, normalized coefficients and expected durations in the frozen manuscript. The baseline is the left operand of ≤.",
+      "definitions": "Section II defines the discrete-time model. Theorem 1 on p. 5 gives the binomial aggregates, the normalized coefficients and equations (2.8)–(2.10). Appendix C on p. 32 gives the affine success probability and the bounds on the success-weighted fidelity excess.",
+      "hypotheses": "The target uses n ≥ 1, positive generation and consumption probabilities at most one, nonnegative decay, fresh-link fidelity strictly above one quarter and at most one, and every q in the closed unit interval. Each coefficient family has a real component for each positive fresh-link count and the inequalities hold for every input fidelity in the closed interval.",
+      "reviewer": "site-review-vrfxBcQSqh6i3m3hz6So9myFJ8Z2H0Fqgv_AbU3toGw",
+      "scope": "The proposition concerns the closed formula on the Appendix C coefficient class. The paper establishes its stochastic interpretation. The independent questions on circuit implementability, ordering and policy optimization have separate source locations.",
+      "source_statement": "arXiv:2502.20240v1, § III.A, p. 7, left column after Corollary 1. The authors conjecture that the always-failing policy at q = 1 gives a tight lower bound for any other purification policy."
+    },
+    "dependencies": "The Lean target imports Mathlib for real arithmetic, the exponential function, binomial coefficients and finite dot products. The source links the closed formula to availability through Theorem 1 and the admissibility bounds through Appendix C.",
+    "domains": "The hardware count is a natural number and all scalar parameters and coefficient values are real. Lean fixes the hardware and fresh-link fidelity before universally quantifying the four coefficient families and q.",
+    "nonvacuity": "All zero coefficient functions satisfy the affine bounds for every input fidelity, and q = 1 satisfies the attempt interval. Hence the universal comparison includes its own benchmark for every permitted set of parameters.",
+    "preparer": "site-publication-db40e954edb73549cccc62517eb6d034b49d245e",
+    "reviewer": "site-review-vrfxBcQSqh6i3m3hz6So9myFJ8Z2H0Fqgv_AbU3toGw",
+    "source_sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676",
+    "target_digest": "20224db2a4af723b5a5720373048148812620d2c1738d08da649ff1f09b50261"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Álvaro G. Iñesta",
+      "Bethany Davies",
+      "Sounak Kar",
+      "Stephanie Wehner"
+    ],
+    "locator": "arXiv:2502.20240v1, § III.A, p. 7, left column, paragraph after Corollary 1 and the discussion of its upper bound, beginning “Unlike the upper bound, we note that the lower bound from (3.2) has not yet shown to be tight.”",
+    "path": "README.md",
+    "prior_credit": "Iñesta, Davies, Kar, and Wehner derive the closed availability formula in Theorem 1 and prove bounds in Corollary 1. They conjecture that the always-failing policy at q = 1 attains the minimum. The fixed TrureTuring declaration proves the comparison over all coefficient families satisfying the Appendix C inequalities.",
+    "revision": "db40e954edb73549cccc62517eb6d034b49d245e",
+    "sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676"
+  },
+  "source_digest": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676",
+  "sources": {
+    "README.md": {
+      "sha256": "142ff852145398a0de6784427708654af224c5eeb0e1844434f6f1970b401676"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nnoncomputable def entanglementBufferWeight (pg : ℝ) (n k : ℕ) : ℝ :=\n  (n.choose k : ℝ) * pg ^ k * (1 - pg) ^ (n - k)\n\ndef entanglementBufferAdmissible {n : ℕ} (a b c d : Fin n → ℝ) : Prop :=\n  ∀ k f, (1 / 4 : ℝ) ≤ f → f ≤ 1 →\n    (0 ≤ c k * (f - 1 / 4) + d k ∧ c k * (f - 1 / 4) + d k ≤ 1) ∧\n    (0 ≤ a k * (f - 1 / 4) + b k ∧\n      a k * (f - 1 / 4) + b k ≤ (3 / 4) * (c k * (f - 1 / 4) + d k))\n\nnoncomputable def entanglementBufferAvailability\n    (n : ℕ) (pg pc q gam fnew : ℝ) (a b c d : Fin n → ℝ) : ℝ :=\n  let p := pc + q * (1 - (1 - pg) ^ n) * (1 - pc)\n  let x := Real.exp gam - (1 - q + q * (1 - pg) ^ n) * (1 - pc)\n  let ta := q * (1 - pc) * (a ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / x\n  let tb := q * (1 - pc) * (b ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / p\n  let tc := q * (1 - pc) * (c ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / x\n  let td := q * (1 - pc) * (d ⬝ᵥ fun k => entanglementBufferWeight pg n (k.val + 1)) / p\n  let tgen := 1 / (1 - (1 - pg) ^ n)\n  let tocc := (1 - ta + tc * (fnew - 1 / 4)) /\n    (((1 - ta) * (1 - td) - tb * tc) * p)\n  tocc / (tgen + tocc)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 1 ≤ n → ∀ (pg pc gam fnew : ℝ),\n    0 < pg → pg ≤ 1 → 0 < pc → pc ≤ 1 → 0 ≤ gam → 1 / 4 < fnew → fnew ≤ 1 →\n    ∀ (a b c d : Fin n → ℝ), entanglementBufferAdmissible a b c d → ∀ q : ℝ, 0 ≤ q → q ≤ 1 →\n    entanglementBufferAvailability n pg pc 1 gam fnew 0 0 0 0 ≤\n      entanglementBufferAvailability n pg pc q gam fnew a b c d\n",
+    "state": "preparing",
+    "target_digest": "20224db2a4af723b5a5720373048148812620d2c1738d08da649ff1f09b50261"
+  },
+  "target_id": "proposition"
+}
